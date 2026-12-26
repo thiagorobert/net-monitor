@@ -1,0 +1,9 @@
+[Unit]
+Description=Desk lamp: look at the schedule every minute
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

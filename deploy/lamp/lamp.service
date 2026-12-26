@@ -1,0 +1,23 @@
+[Unit]
+Description=Desk lamp: do what the schedule asks for now
+# No battery clock on this board: after a start the time is wrong until it comes from the internet.
+ConditionPathExists=/run/systemd/timesync/synchronized
+
+[Service]
+Type=oneshot
+User=lamp
+ExecStart=/opt/lamp/lamp tick
+TimeoutStartSec=50
+Nice=10
+MemoryMax=40M
+StateDirectory=lamp
+StateDirectoryMode=0700
+NoNewPrivileges=true
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=true
+# No PrivateTmp: it makes and removes folders on the card at every start, 200 KB of writing each minute.
+RestrictAddressFamilies=AF_INET AF_UNIX
+# Only what the tool prints reaches the journal, not a "Starting"/"Finished" pair every minute.
+SyslogLevel=notice
+LogLevelMax=notice

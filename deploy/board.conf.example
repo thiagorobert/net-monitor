@@ -1,0 +1,5 @@
+# Copy to ~/.local/share/net-monitor/board.conf
+# The board, as for ssh. Over the BeagleBone's USB cable it is debian@192.168.7.2
+BOARD=debian@192.168.1.20
+# Only if ssh needs a special key for it:
+#SSH_KEY=~/.ssh/id_ed25519

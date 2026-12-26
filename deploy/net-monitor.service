@@ -1,0 +1,45 @@
+[Unit]
+Description=Watches the internet at home
+After=network.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+User=netmon
+Group=netmon
+WorkingDirectory=/opt/net-monitor
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-/etc/default/net-monitor
+# The board's system gives its LEDs to this group (again after every change).
+SupplementaryGroups=gpio
+ExecStart=/usr/bin/python3 -m netmon --card /var/lib/net-monitor --ram /run/net-monitor --port 8080 --place "${PLACE}" --boxes "${BOXES}"
+StateDirectory=net-monitor
+RuntimeDirectory=net-monitor
+# What isn't on the card yet waits here and must survive a restart of the program.
+RuntimeDirectoryPreserve=yes
+
+Restart=always
+RestartSec=5
+TimeoutStartSec=180
+TimeoutStopSec=30
+WatchdogSec=120
+MemoryHigh=48M
+MemoryMax=64M
+
+NoNewPrivileges=yes
+# No special rights: this system lets everybody send pings (net.ipv4.ping_group_range).
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

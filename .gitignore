@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+# running copy, tries and pictures
+live/
+scratch/
+shots/

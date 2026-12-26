@@ -1,0 +1,10 @@
+[Unit]
+Description=Once a day: copy the internet monitor's data from the board
+
+[Timer]
+OnCalendar=*-*-* 12:40
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

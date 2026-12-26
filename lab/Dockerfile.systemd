@@ -1,0 +1,5 @@
+FROM netmon-lab
+RUN apt-get update -q && apt-get install -yq --no-install-recommends systemd && rm -rf /var/lib/apt/lists/* \
+ && systemctl mask systemd-sysctl systemd-udevd systemd-modules-load systemd-timesyncd systemd-networkd systemd-resolved getty.target console-getty systemd-logind sys-kernel-config.mount sys-kernel-debug.mount systemd-binfmt proc-sys-fs-binfmt_misc.automount dev-hugepages.mount \
+ && systemctl set-default multi-user.target
+CMD ["sh", "-c", "mount -o remount,rw /sys/fs/cgroup; exec /lib/systemd/systemd"]

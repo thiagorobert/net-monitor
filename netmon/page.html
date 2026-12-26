@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internet at home</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='4.5' fill='%23257de0'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f4f4f3; --card: #ffffff; --ink: #191919; --soft: #666666; --line: #e3e3e1;
+  --good: #0aac23; --warn: #fbb315; --bad: #dc3c3d; --none: #e2e2e0; --behind: #a6a6a3;
+  --hero-F: #dff3e2; --hero-S: #fdebc4; --hero-D: #f8d5d5; --hero-Q: #e7e7e5;
+  --down: #257de0; --up: #f47230;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #111111; --card: #191919; --ink: #efefef; --soft: #9c9c9c; --line: #303030;
+    --none: #262626; --behind: #626262;
+    --hero-F: #12351a; --hero-S: #4a3608; --hero-D: #571a1b; --hero-Q: #2a2a2a;
+    --down: #338ced; --up: #e76624;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1100px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
+section { background: var(--card); border-radius: 14px; padding: 16px 18px; min-width: 0; }
+h2 { font-size: 1.05rem; margin: 0 0 10px; font-weight: 650; }
+h2 small, .soft { color: var(--soft); font-weight: 400; font-size: .92rem; }
+#hero { background: var(--hero-Q); padding: clamp(18px, 4vw, 40px); display: flex; gap: clamp(14px, 3vw, 34px); align-items: center; }
+#hero.F { background: var(--hero-F); } #hero.S { background: var(--hero-S); } #hero.D { background: var(--hero-D); }
+#sign { flex: none; width: clamp(58px, 13vw, 150px); }
+#sign svg { display: block; width: 100%; height: auto; }
+#big { font-size: clamp(2rem, 8.2vw, 5.6rem); line-height: 1.04; font-weight: 750; letter-spacing: -.02em; margin: 0; }
+#who { font-size: clamp(1.25rem, 4.2vw, 2.7rem); line-height: 1.2; font-weight: 600; margin: .3em 0 0; }
+#since { font-size: clamp(1rem, 2.6vw, 1.6rem); margin: .35em 0 0; }
+#who:empty, #since:empty, #note:empty { display: none; }
+#note { margin: .5em 0 0; font-size: 1rem; }
+.row { display: grid; grid-template-columns: 9.6em 1fr 5.2em; align-items: center; gap: 10px; height: 30px; }
+.row .name { font-size: .95rem; white-space: nowrap; }
+.row .ms { text-align: right; font-size: .9rem; color: var(--soft); font-variant-numeric: tabular-nums; }
+.bar { height: 18px; position: relative; background: var(--none); border-radius: 4px; overflow: hidden; }
+.bar svg, #hours svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.axis { height: 20px; color: var(--soft); font-size: .8rem; }
+.axis div { position: relative; height: 20px; }
+.axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; color: var(--soft); font-size: .88rem; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.two { display: grid; gap: 14px; }
+@media (min-width: 900px) { .two { grid-template-columns: 5fr 7fr; } }
+#outs { list-style: none; margin: 0; padding: 0; }
+#outs li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+#outs li:first-child { border-top: 0; padding-top: 0; }
+#outs b { font-weight: 600; }
+#outs svg { width: 20px; margin-top: 2px; }
+#plot { position: relative; height: 210px; touch-action: pan-y; }
+#plot svg { width: 100%; height: 100%; display: block; overflow: visible; }
+#plot text { fill: var(--soft); font-size: 12px; }
+#plot text.end { fill: var(--ink); font-size: 13px; font-weight: 600; }
+#tip { position: absolute; pointer-events: none; background: var(--card); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 8px; padding: 6px 9px; font-size: .86rem; white-space: nowrap; box-shadow: 0 2px 10px #0003; display: none; z-index: 2; }
+details { margin-top: 10px; } summary { cursor: pointer; color: var(--soft); font-size: .92rem; }
+.scroll { max-height: 300px; overflow: auto; margin-top: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; font-variant-numeric: tabular-nums; }
+th { text-align: right; color: var(--soft); font-weight: 500; position: sticky; top: 0; background: var(--card); }
+td { text-align: right; } th, td { padding: 3px 8px; border-bottom: 1px solid var(--line); }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+tr.low td { font-weight: 700; } tr.low td:first-child::after { content: "  much slower than usual"; color: var(--soft); font-weight: 400; }
+footer { color: var(--soft); font-size: .85rem; padding: 0 4px 10px; }
+@media (max-width: 560px) {
+  main { padding: 10px; gap: 10px; } section { padding: 14px; }
+  .row { grid-template-columns: 1fr auto; grid-template-areas: "n m" "b b"; height: auto; gap: 1px 8px; margin-bottom: 8px; }
+  .row .name { grid-area: n; font-size: .9rem; } .row .ms { grid-area: m; } .row .bar { grid-area: b; }
+  .axis { display: block; height: 20px; margin: -4px 0 0; }
+}
+</style>
+</head>
+<body>
+<main>
+  <section id="hero" aria-live="polite">
+    <div id="sign"></div>
+    <div><p id="big">One moment…</p><p id="who"></p><p id="since"></p><p id="note"></p></div>
+  </section>
+
+  <section id="today">
+    <h2>Last 24 hours <small id="todaynote"></small></h2>
+    <div id="rows"></div>
+    <div class="row axis"><span class="name" style="position:static"></span><div id="ticks"></div><span class="ms" style="position:static"></span></div>
+    <div class="legend">
+      <span><i style="background:var(--good)"></i>works</span>
+      <span><i style="background:var(--warn)"></i>slow here</span>
+      <span><i style="background:var(--bad)"></i>fails here</span>
+      <span><i style="background:var(--behind)"></i>behind the problem</span>
+      <span><i style="background:var(--none)"></i>not measured or no cable</span>
+    </div>
+  </section>
+
+  <div class="two">
+    <section><h2>Last outages <small>and changes</small></h2><ul id="outs"></ul></section>
+    <section>
+      <h2>Speed over the week <small>Mbit/s, hourly test</small></h2>
+      <div class="legend" style="margin:0 0 6px">
+        <span><i style="background:var(--down)"></i>download</span><span><i style="background:var(--up)"></i>upload</span>
+      </div>
+      <div id="plot"><div id="tip"></div></div>
+      <details id="nums" open><summary>Every hour in numbers</summary><div class="scroll"><table>
+        <thead><tr><th>Hour</th><th>Down</th><th>Up</th></tr></thead><tbody id="tab"></tbody></table></div></details>
+    </section>
+  </div>
+  <footer id="foot"></footer>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const MIN = 60000, NS = "http://www.w3.org/2000/svg";
+let now = null, day = null, lastOk = Date.now(), born = lastOk, stuck = 0;
+
+// ---- words
+const NAME = {isp: "Provider", out: "Internet", names: "Names", box1: "Router"};
+const BLAME = {isp: "the provider", beyond: "the provider", names: "names don't resolve", box1: "the router"};
+const boxes = () => (now && now.boxes) || [];                              // the ones with a name of your own (setting BOXES)
+const box = k => boxes().find(b => b.key === k);
+const rank = k => boxes().map(b => b.key).concat("isp", "out", "names").indexOf(k);
+const linked = (b, keys) => b.link && keys.some(k => box(k) && rank(k) < rank(b.key));      // is one of them before it?
+const upper = s => s.charAt(0).toUpperCase() + s.slice(1);
+function rowName(k, keys, addr) {
+  const b = box(k);
+  if (b) return upper(linked(b, keys) ? b.link : b.name);
+  return NAME[k] || "Box " + (addr || k);
+}
+function blame(k, keys) {
+  const b = box(k), s = now.steps.find(x => x.key === k);
+  if (b && linked(b, keys)) return "the link " + b.link;
+  if (b) return "the " + b.name + (b.link ? " or the link to it" : "");      // can't be told apart from there
+  return BLAME[k] || (s && s.addr ? "the box at " + s.addr : "a box that is gone now (" + k + ")");
+}
+const router = a => { const b = boxes().find(x => x.addr === a); return (b ? b.name + " " : "") + a; };
+function span(min) {
+  min = Math.max(1, Math.round(min));
+  if (min < 60) return min + (min === 1 ? " minute" : " minutes");
+  const h = Math.floor(min / 60), m = min % 60;
+  if (h < 48) return h + (h === 1 ? " hour" : " hours") + (m && h < 10 ? " " + m + " min" : "");
+  return Math.round(h / 24) + " days";
+}
+const clock = d => d.toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit"});
+function when(d) {
+  const t = new Date(), mid = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  if (d >= mid) return clock(d);
+  if (mid - d < 6 * 1440 * MIN) return d.toLocaleDateString("en-US", {weekday: "long"}) + " " + clock(d);
+  return d.toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric"}) + ", " + clock(d);
+}
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function sign(state) {
+  const s = el("svg", {viewBox: "0 0 100 100", role: "img"});
+  const fill = {F: "var(--good)", S: "var(--warn)", D: "var(--bad)"}[state] || "var(--behind)";
+  const pen = {fill: "none", stroke: state === "S" ? "#191919" : "#ffffff", "stroke-width": 11, "stroke-linecap": "round", "stroke-linejoin": "round"};
+  if (state === "S") el("path", {d: "M50 8 L95 88 H5 Z", fill, stroke: fill, "stroke-width": 8, "stroke-linejoin": "round"}, s);
+  else el("circle", {cx: 50, cy: 50, r: 48, fill}, s);
+  const d = {F: "M28 52 L44 68 L73 35", S: "M50 36 V58 M50 74 V74.1", D: "M33 33 L67 67 M67 33 L33 67", I: "M50 47 V72 M50 29 V29.1"}[state] || "M50 30 V54 M50 71 V71.1";
+  el("path", Object.assign({d}, pen), s);
+  return s;
+}
+
+// ---- the big line
+function hero() {
+  const h = $("hero"), quiet = (Date.now() - lastOk) / 1000;
+  let st = "Q", big = "One moment…", who = "", since = "", note = "";
+  if (now && (quiet > 45 || stuck > 60)) {
+    big = "No news";
+    who = quiet > 45 ? "This page can't reach the monitor" : "The monitor has stopped measuring";
+    since = "Last heard " + span(Math.max(quiet, stuck) / 60) + " ago. Nothing is known about the internet since then.";
+  } else if (now && now.state === "?") {
+    big = "Starting…"; since = "The first answer comes after half a minute.";
+  } else if (now && now.state === "N") {
+    const t = new Date(born - now.since * 1000);
+    big = "No cable";
+    who = "The monitor isn't connected to the home network";
+    since = "Since " + when(t) + " (" + span(now.since / 60) + "). Nothing is known about the internet.";
+    note = "Its network cable belongs in the router or another box of the home network. If it is there already, that box is off.";
+  } else if (now) {
+    const keys = now.steps.map(s => s.key), t = now.since === null ? null : new Date(born - now.since * 1000);
+    st = now.state;
+    if (st === "F") {
+      big = "Internet is fine";
+      if (now.slow_speed) {
+        st = "S"; big = "Internet is slow";
+        who = Math.round(now.speed[1] * 10) / 10 + " Mbit/s, usually " + Math.round(now.usual_speed);
+        since = "All steps answer normally, so the speed test can't say which box it is.";
+      } else if (day && now.clock) {
+        const e = day.events.filter(x => x.state !== "N").pop();
+        if (e) since = "No trouble since " + when(new Date(e.end * MIN));
+        else if (day.oldest) since = "No trouble since " + when(new Date(day.oldest * MIN));
+      }
+    } else {
+      big = st === "D" ? "Internet is down" : "Internet is slow";
+      who = now.blame === "names" && st === "S" ? "Names resolve slowly" : upper(blame(now.blame, keys));
+      since = "Since " + when(t) + " (" + span(now.since / 60) + ")";
+      if (now.blame === "names") note = "The lines work, but the router can't look up addresses of web pages.";
+    }
+    if (!now.clock) note += (note ? " " : "") + "The board doesn't know the time yet; it learns it from the internet.";
+    if (!now.card) note += (note ? " " : "") + "The board can't write to its memory card.";
+  }
+  if (h.className !== st || !$("sign").firstChild) { h.className = st; $("sign").replaceChildren(sign(st)); }
+  for (const [id, v] of [["big", big], ["who", who], ["since", since], ["note", note]]) if ($(id).textContent !== v) $(id).textContent = v;
+  document.title = big;
+}
+
+// ---- the last 24 hours
+function allRuns() {
+  let r = day.runs.map(x => x.slice());
+  if (day.early) {                                  // minutes counted since the board's start: date them with this phone's clock
+    const shift = Math.floor(Date.now() / MIN) - day.early.now;
+    r = r.concat(day.early.runs.map(x => [x[0] + shift, x[1] + shift, x[2], x[3], x[4]]));
+  }
+  return r;
+}
+function today() {
+  if (!day || !now) return;
+  const t = new Date(), len = 1440, from = Math.floor(t / MIN) - len;
+  const runs = allRuns().filter(r => r[1] > from), keys = now.steps.map(s => s.key);
+  const all = document.createDocumentFragment();
+  const down = runs.reduce((a, r) => a + (r[2] === "D" ? r[1] - Math.max(r[0], from) : 0), 0);
+  const slow = runs.reduce((a, r) => a + (r[2] === "S" ? r[1] - Math.max(r[0], from) : 0), 0);
+  const off = runs.reduce((a, r) => a + (r[2] === "N" ? r[1] - Math.max(r[0], from) : 0), 0);
+  $("todaynote").textContent = (down ? "down " + span(down) : "never down") + (slow ? ", slow " + span(slow) : "") + (off ? ", no cable " + span(off) : "");
+  now.steps.forEach((s, i) => {
+    const row = document.createElement("div"); row.className = "row";
+    const n = document.createElement("span"); n.className = "name"; n.textContent = rowName(s.key, keys, s.addr);
+    const bar = document.createElement("div"); bar.className = "bar";
+    const ms = document.createElement("span"); ms.className = "ms";
+    ms.textContent = s.ms === null ? "no answer" : Math.max(1, Math.round(s.ms)) + " ms";
+    const svg = el("svg", {viewBox: "0 0 " + len + " 10", preserveAspectRatio: "none", role: "img", "aria-label": n.textContent + ", last 24 hours"}, bar);
+    const good = [], marks = [];
+    for (const r of runs) {
+      const a = Math.max(r[0], from) - from, b = r[1] - from;
+      let j = keys.indexOf(r[3]), gone = false;
+      if (r[2] === "N") continue;                    // no cable: nothing measured
+      if (j < 0 && r[2] !== "F") {                  // a box that isn't in the chain any more: all else was behind it
+        gone = r[3] !== "beyond" && r[3] !== "isp";
+        j = gone ? rank(r[3]) < 0 ? -1 : keys.findIndex(k => rank(k) > rank(r[3])) : keys.indexOf("out");
+      }
+      const c = r[2] === "F" || i < j ? "good" : i > j || gone ? "behind" : r[2] === "S" ? "warn" : "bad";
+      if (c === "good") { const g = good[good.length - 1]; g && a - g[1] <= 1 ? g[1] = b : good.push([a, b]); }
+      else marks.push([a, b, c]);
+    }
+    for (const [a, b] of good) el("rect", {x: a, y: 0, width: b - a, height: 10, fill: "var(--good)"}, svg);
+    const least = len / Math.max(200, $("rows").clientWidth || 300) * 2.5;      // a single minute must stay visible
+    marks.sort((x, y) => (x[2] === "bad") - (y[2] === "bad"));
+    for (const [a, b, c] of marks) {
+      const w = Math.max(b - a, least);
+      const tip = el("title", {}, el("rect", {x: Math.max(0, a - (w - (b - a)) / 2), y: 0, width: w, height: 10, fill: "var(--" + c + ")"}, svg));
+      tip.textContent = when(new Date((from + a) * MIN)) + ", " + span(b - a) + ": " + {warn: "slow here", bad: "fails here", behind: "behind the problem"}[c];
+    }
+    row.append(n, bar, ms); all.append(row);
+  });
+  $("rows").replaceChildren(all);
+  const ticks = document.createDocumentFragment();
+  for (let i = -24; i <= 24; i += innerWidth < 560 ? 6 : 3) {
+    const at = new Date(t.getFullYear(), t.getMonth(), t.getDate(), i), x = (at / MIN - from) / len, h = at.getHours();
+    if (x < 0.03 || x > 0.97) continue;
+    const s = document.createElement("span");
+    s.style.left = x * 100 + "%";
+    s.textContent = h === 0 ? "midnight" : h === 12 ? "noon" : (h % 12) + (h < 12 ? " AM" : " PM"); ticks.append(s);
+  }
+  $("ticks").replaceChildren(ticks);
+}
+
+// ---- outages
+function outages() {
+  if (!day || !now) return;
+  const ul = document.createDocumentFragment();
+  const list = day.events.concat(day.notes.map(n => ({start: n[0], router: n}))).sort((a, b) => b.start - a.start).slice(0, 9);
+  for (const e of list) {
+    const li = document.createElement("li"), d = document.createElement("div"), b = document.createElement("b");
+    if (e.router || e.state === "N") {
+      b.textContent = when(new Date(e.start * MIN)) + (e.router ? "" : ", " + span(e.end - e.start));
+      const s = document.createElement("span"); s.className = "soft";
+      s.textContent = e.router ? "router changed: " + router(e.router[1]) + " \u2192 " + router(e.router[2])
+        : "not an outage: the monitor had no cable, or the router was off";
+      d.append(b, document.createElement("br"), s); li.append(sign("I"), d); ul.append(li);
+      continue;
+    }
+    b.textContent = when(new Date(e.start * MIN)) + ", " + span(e.end - e.start);
+    d.append(b, document.createElement("br"));
+    const s = document.createElement("span"); s.className = "soft";
+    let text = e.blame === "names" && e.state === "S" ? "slow: names resolve slowly" : (e.state === "S" ? "slow: " : "down: ") + blame(e.blame, e.keys);
+    if (e.state === "D" && e.slow > 2) text += " (" + span(e.down) + " down, " + span(e.slow) + " slow)";
+    if (e.state === "S" && e.down) text += " (" + span(e.down) + " of it down)";
+    if (e.gap > 2) text += " (not measured for " + span(e.gap) + " of it)";
+    s.textContent = text; d.append(s);
+    li.append(sign(e.state), d); ul.append(li);
+  }
+  if (!list.length) { const li = document.createElement("li"); li.style.display = "block"; li.className = "soft"; li.textContent = "None so far."; ul.append(li); }
+  $("outs").replaceChildren(ul);
+}
+
+// ---- speed
+let pts = [], X = null;
+function speed() {
+  if (!day) return;
+  const plot = $("plot"), old = plot.querySelector("svg"); if (old) old.remove();
+  const W = plot.clientWidth, H = plot.clientHeight, L = 34, R = 46, T = 8, B = 24;
+  const t1 = Date.now() / MIN, t0 = t1 - 7 * 1440;
+  const all = day.tests.filter(t => t[0] >= t0); pts = all.filter(t => t[1] !== null);
+  const svg = el("svg", {viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Download and upload speed over the last 7 days; the numbers are in the table below"});
+  plot.prepend(svg);
+  const top = Math.max(10, ...pts.map(t => Math.max(t[1], t[2] || 0)));
+  const step = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find(s => top / s <= 4) || 2000, max = Math.ceil(top / step) * step;
+  X = m => L + (m - t0) / (t1 - t0) * (W - L - R);
+  const Y = v => T + (1 - v / max) * (H - T - B);
+  for (let v = 0; v <= max; v += step) {
+    el("line", {x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "var(--line)", "stroke-width": 1}, svg);
+    el("text", {x: L - 7, y: Y(v) + 4, "text-anchor": "end"}, svg, v);
+  }
+  const d = new Date(), mid = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  for (let i = 0; i < 7; i++) {
+    const a = new Date(mid); a.setDate(a.getDate() - i);
+    const c = new Date(a); c.setHours(12);
+    if (a / MIN > t0) el("line", {x1: X(a / MIN), x2: X(a / MIN), y1: H - B, y2: H - B + 5, stroke: "var(--behind)"}, svg);
+    const x = X(c / MIN);
+    if (x > L + 10 && x < W - R - 4) el("text", {x, y: H - 6, "text-anchor": "middle"}, svg, a.toLocaleDateString("en-US", {weekday: "short"}));
+  }
+  const ends = [];
+  for (const [i, col] of [[2, "var(--up)"], [1, "var(--down)"]]) {
+    let path = "", prev = null, last = null;
+    for (const t of pts) {
+      if (t[i] === null) continue;
+      path += (prev && t[0] - prev < 200 ? "L" : "M") + X(t[0]).toFixed(1) + " " + Y(t[i]).toFixed(1);
+      if (!prev || t[0] - prev >= 200) path += "h.01";
+      prev = t[0]; last = t;
+    }
+    if (!last) continue;
+    el("path", {d: path, fill: "none", stroke: col, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round"}, svg);
+    el("circle", {cx: X(last[0]), cy: Y(last[i]), r: 4, fill: col, stroke: "var(--card)", "stroke-width": 2}, svg);
+    ends.push([Y(last[i]), Math.round(last[i] * 10) / 10, X(last[0])]);
+  }
+  ends.sort((a, b) => a[0] - b[0]);
+  if (ends.length === 2 && ends[1][0] - ends[0][0] < 15) { const m = (ends[0][0] + ends[1][0]) / 2; ends[0][0] = m - 7.5; ends[1][0] = m + 7.5; }
+  for (const [y, v, x] of ends) el("text", {x: x + 9, y: y + 4, class: "end"}, svg, v);
+  if (!pts.length) el("text", {x: W / 2, y: H / 2, "text-anchor": "middle"}, svg, "no speed test yet");
+  el("line", {id: "hair", y1: T, y2: H - B, stroke: "var(--soft)", "stroke-width": 1, visibility: "hidden"}, svg);
+
+  const sorted = pts.map(t => t[1]).sort((a, b) => a - b), usual = sorted.length >= 6 ? sorted[sorted.length >> 1] : null;
+  const tab = document.createDocumentFragment(), num = v => v === null ? "–" : v < 10 ? v.toFixed(1) : String(Math.round(v));
+  for (const t of all.slice().reverse()) {
+    const tr = document.createElement("tr");
+    const c = [when(new Date(t[0] * MIN))].concat(t[1] === null ? [t[3] === "busy" ? "line busy" : "failed", ""] : [num(t[1]), num(t[2])]);
+    for (const x of c) { const td = document.createElement("td"); td.textContent = x; tr.append(td); }
+    if (usual && t[1] !== null && t[1] < usual / 3) tr.className = "low";
+    tab.append(tr);
+  }
+  $("tab").replaceChildren(tab);
+}
+function point(ev) {
+  const tip = $("tip"), hair = $("hair");
+  if (!pts.length || !hair) return;
+  const x = ev.clientX - $("plot").getBoundingClientRect().left;
+  const t = pts.reduce((a, b) => Math.abs(X(b[0]) - x) < Math.abs(X(a[0]) - x) ? b : a), px = X(t[0]);
+  hair.setAttribute("x1", px); hair.setAttribute("x2", px); hair.setAttribute("visibility", "visible");
+  tip.textContent = when(new Date(t[0] * MIN)) + ":  " + t[1] + " down, " + (t[2] === null ? "–" : t[2]) + " up";
+  tip.style.display = "block";
+  tip.style.left = Math.min(Math.max(0, px - tip.offsetWidth / 2), $("plot").clientWidth - tip.offsetWidth) + "px";
+  tip.style.top = "0";
+}
+function unpoint() { $("tip").style.display = "none"; const h = $("hair"); if (h) h.setAttribute("visibility", "hidden"); }
+$("plot").addEventListener("pointermove", point); $("plot").addEventListener("pointerdown", point); $("plot").addEventListener("pointerleave", unpoint);
+
+// ---- fetching
+async function get(what) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+  try {
+    const r = await fetch("api/" + what, {signal: c.signal, cache: "no-store"});
+    if (!r.ok) throw 0;
+    return [await r.json(), +r.headers.get("X-Age") || 0];
+  } finally { clearTimeout(t); }
+}
+async function tickNow() {
+  try { const [d, age] = await get("now"); now = d; stuck = age; lastOk = Date.now(); born = lastOk - age * 1000; } catch (e) { /* the big line says so */ }
+  hero();
+  if (now) $("foot").textContent = (now.place ? "Measured from: " + now.place + ". " : "") + "Running for " + span(now.up / 60) + ".";
+}
+async function tickDay() {
+  try { day = (await get("day"))[0]; } catch (e) { return; }
+  hero(); today(); outages(); speed();
+}
+async function first() { await tickNow(); await tickDay(); if (!day) setTimeout(first, 3000); }
+first();
+setInterval(tickNow, 10000);
+setInterval(tickDay, 60000);
+let rs; addEventListener("resize", () => { clearTimeout(rs); rs = setTimeout(() => { today(); speed(); }, 150); });
+addEventListener("visibilitychange", () => { if (!document.hidden) { tickNow(); tickDay(); } });
+</script>
+</body>
+</html>

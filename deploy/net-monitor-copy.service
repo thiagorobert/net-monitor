@@ -1,0 +1,8 @@
+[Unit]
+Description=Copy the internet monitor's data from the board
+
+[Service]
+Type=oneshot
+# where you keep this repo
+ExecStart=%h/net-monitor/deploy/copy-daily.sh
+Nice=10

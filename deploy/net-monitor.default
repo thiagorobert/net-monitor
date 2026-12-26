@@ -1,0 +1,11 @@
+# Settings of the monitor on this board. After a change: sudo systemctl restart net-monitor
+# Where the board stands, shown on the page:
+PLACE="the little board"
+# Names for your boxes, in the order in which traffic leaves the house: key=address=name=link, with ; between them.
+#   key    short, small letters; it goes into the data files, so don't change it later
+#   name   for the page
+#   link   only if the cable or radio link before this box can fail by itself: where it runs
+# Without names the page says "Router" and "Box <address>". An address that starts with 10. counts as the
+# provider's, unless it is named here or is the first box.
+#BOXES="main=192.168.1.1=main router; upper=192.168.0.1=upstairs router=between the floors; modem=10.0.0.1=modem"
+BOXES=""
